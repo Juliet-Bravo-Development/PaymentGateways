@@ -3,6 +3,7 @@
 namespace MasterPuffin\PaymentGateways\Tests;
 
 use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
+use MasterPuffin\PaymentGateways\Item;
 use MasterPuffin\PaymentGateways\Status;
 use PHPUnit\Framework\Attributes\Group;
 use Stripe\Checkout\Session;
@@ -49,6 +50,25 @@ class StripeTest extends NetworkTestCase {
 
 		$customer = Customer::retrieve(Session::retrieve($payment->getProviderId())->customer);
 		$this->assertSame(['Network Test', 'network-test@example.com'], [$customer->name, $customer->email]);
+		$gateway->cancel($payment);
+	}
+
+	/**
+	 * Creates a Checkout session with items and reads its line items from Stripe.
+	 * Why: The buyer of an order with several tickets and memberships sees each of them on the Checkout page, with its
+	 * price and quantity; Stripe must accept them and charge their sum.
+	 */
+	public function testTheSessionListsTheItems(): void {
+		$gateway = $this->stripe();
+		$payment = $this->payment(45.5);
+		$payment->setItems([new Item('Summer camp · Adult', 20.25, 2), new Item('Membership', 5.0)]);
+
+		$gateway->create($payment);
+
+		$session = Session::retrieve(['id' => $payment->getProviderId(), 'expand' => ['line_items']]);
+		$this->assertSame(4550, $session->amount_total);
+		$this->assertSame([['Summer camp · Adult', 2025, 2], ['Membership', 500, 1]],
+			array_map(fn($line) => [$line->description, $line->price->unit_amount, $line->quantity], $session->line_items->data));
 		$gateway->cancel($payment);
 	}
 

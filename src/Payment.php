@@ -11,6 +11,8 @@ class Payment {
 	private array $metadata = [];
 	private Status $status = Status::Open;
 	private Customer $customer;
+	/** @var list<Item> */
+	private array $items = [];
 
 	public function __construct() {
 		$this->customer = new Customer();
@@ -86,5 +88,23 @@ class Payment {
 
 	public function setCustomer(Customer $customer): void {
 		$this->customer = $customer;
+	}
+
+	/**
+	 * @return list<Item>
+	 */
+	public function getItems(): array {
+		return $this->items;
+	}
+
+	/**
+	 * The lines the provider's page shows the buyer instead of one line with the description. They must add up to the
+	 * amount ({@see \MasterPuffin\PaymentGateways\Providers\Base::_lineItems()}); without items the page shows the
+	 * description and the amount.
+	 *
+	 * @param list<Item> $items
+	 */
+	public function setItems(array $items): void {
+		$this->items = array_values($items);
 	}
 }

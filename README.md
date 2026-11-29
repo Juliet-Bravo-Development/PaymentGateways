@@ -32,6 +32,13 @@ $payment->getCustomer()->setName('John Doe');
 $payment->getCustomer()->setEmail('john@doe.com');
 ```
 
+To show the buyer what they pay for, give the payment its items (name, price of one piece after discounts,
+quantity). Stripe Checkout and PayPal list them instead of one line with the description; they must add up to the
+amount, otherwise `create()` throws an `InvalidOptionsException`. Item names are cut to 127 characters.
+```
+$payment->setItems([new Item('Summer camp · Adult', 20.25, 2), new Item('Membership', 5.0)]);
+```
+
 Then make a gateway.
 Some gateways require additional data. If not supplied, this library will throw an exception.
 

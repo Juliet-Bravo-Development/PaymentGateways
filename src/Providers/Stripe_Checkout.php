@@ -4,6 +4,8 @@ namespace MasterPuffin\PaymentGateways\Providers;
 
 use Exception;
 use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
+use MasterPuffin\PaymentGateways\Exceptions\InvalidOptionsException;
+use MasterPuffin\PaymentGateways\Item;
 use MasterPuffin\PaymentGateways\Payment;
 use MasterPuffin\PaymentGateways\ProviderInterface;
 use MasterPuffin\PaymentGateways\Status;
@@ -26,21 +28,30 @@ class Stripe_Checkout extends Base implements ProviderInterface {
 	private const array DISPUTE_OPENED = ['charge.dispute.created', 'charge.dispute.updated', 'charge.dispute.funds_withdrawn'];
 
 	/**
+	 * Creates a Checkout session. The page lists the payment's items ({@see Payment::setItems()}), without items one line
+	 * with the description and the amount.
+	 *
 	 * @throws GatewayException
+	 * @throws InvalidOptionsException The items don't add up to the amount
 	 */
 	public function create(Payment $payment): string {
 		Stripe::setApiKey($this->credentials['secret_key']);
 
-		$line_items = [[
+		$currency = $payment->getCurrencyCode();
+		$line = fn(string $name, float $unitAmount, int $quantity) => [
 			'price_data' => [
-				'currency' => strtolower($payment->getCurrencyCode()),
+				'currency' => strtolower($currency),
 				'product_data' => [
-					'name' => $payment->getDescription(),
+					'name' => $name,
 				],
-				'unit_amount' => $this->_toMinorUnits($payment->getAmount(), $payment->getCurrencyCode()),
+				'unit_amount' => $this->_toMinorUnits($unitAmount, $currency),
 			],
-			'quantity' => 1
-		]];
+			'quantity' => $quantity,
+		];
+		$items = $this->_lineItems($payment);
+		$line_items = empty($items)
+			? [$line($payment->getDescription(), $payment->getAmount(), 1)]
+			: array_map(fn(Item $item) => $line($item->getName(), $item->getUnitAmount(), $item->getQuantity()), $items);
 
 		$options = [
 			'line_items' => $line_items,
@@ -61,14 +72,22 @@ class Stripe_Checkout extends Base implements ProviderInterface {
 			$options['allowed_payment_method_types'] = $this->options['payment_method_types'];
 		}
 
+		$session = $this->_createSession($options);
+		$payment->setProviderId($session->id);
+		return $session->url;
+	}
+
+	/**
+	 * Creates the Checkout session at Stripe (replaced in the offline tests).
+	 *
+	 * @throws GatewayException
+	 */
+	protected function _createSession(array $options): Session {
 		try {
-			$session = Session::create($options);
+			return Session::create($options);
 		} catch (Throwable $e) {
 			throw new GatewayException($e->getMessage());
 		}
-
-		$payment->setProviderId($session->id);
-		return $session->url;
 	}
 
 	/**

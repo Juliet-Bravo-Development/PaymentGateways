@@ -2,6 +2,8 @@
 
 namespace MasterPuffin\PaymentGateways\Tests;
 
+use MasterPuffin\PaymentGateways\Exceptions\InvalidOptionsException;
+use MasterPuffin\PaymentGateways\Item;
 use MasterPuffin\PaymentGateways\Payment;
 use MasterPuffin\PaymentGateways\PaymentGateway;
 use MasterPuffin\PaymentGateways\Provider;
@@ -223,5 +225,37 @@ class StripeOfflineTest extends TestCase {
 		return $factory->createRequest('POST', 'https://example.com/webhook')
 			->withHeader('Stripe-Signature', "t=$time,v1=" . hash_hmac('sha256', "$time.$body", self::SECRET))
 			->withBody($factory->createStream($body));
+	}
+
+	/**
+	 * Creates Checkout sessions with items, without items and with items that don't add up to the amount.
+	 * Why: The buyer sees what they pay for (an order of several tickets and memberships), each item with its own price
+	 * and quantity; without items the page shows the description as before. Items that differ from the amount would
+	 * charge something else than the page shows, so they are refused before anything is sent to Stripe.
+	 */
+	public function testTheCheckoutPageListsTheItems(): void {
+		$stripe = new FakeStripe();
+		$payment = new Payment();
+		$payment->setAmount(45.5);
+		$payment->setCurrencyCode('EUR');
+		$payment->setDescription('Order O3K7QM');
+		$payment->setItems([new Item('Summer camp · Adult', 20.25, 2), new Item('Membership', 5.0)]);
+		$this->assertSame('https://checkout.stripe.com/c/pay/cs_1', $stripe->create($payment));
+		$this->assertSame('cs_1', $payment->getProviderId());
+		$lines = array_map(fn(array $line) => [$line['price_data']['product_data']['name'], $line['price_data']['unit_amount'], $line['quantity']], $stripe->sessions[0]['line_items']);
+		$this->assertSame([['Summer camp · Adult', 2025, 2], ['Membership', 500, 1]], $lines);
+
+		$payment->setItems([]);
+		$stripe->create($payment);
+		$this->assertSame([['name' => 'Order O3K7QM']], array_map(fn(array $line) => $line['price_data']['product_data'], $stripe->sessions[1]['line_items']));
+		$this->assertSame(4550, $stripe->sessions[1]['line_items'][0]['price_data']['unit_amount']);
+
+		$payment->setItems([new Item('Summer camp · Adult', 20.25, 2)]);
+		try {
+			$stripe->create($payment);
+			$this->fail('Items that don\'t add up to the amount must be refused');
+		} catch (InvalidOptionsException) {
+			$this->assertCount(2, $stripe->sessions);
+		}
 	}
 }

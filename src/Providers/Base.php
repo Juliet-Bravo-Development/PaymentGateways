@@ -3,6 +3,8 @@
 namespace MasterPuffin\PaymentGateways\Providers;
 
 use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
+use MasterPuffin\PaymentGateways\Exceptions\InvalidOptionsException;
+use MasterPuffin\PaymentGateways\Item;
 use MasterPuffin\PaymentGateways\Payment;
 use Psr\Http\Message\RequestInterface;
 
@@ -70,6 +72,30 @@ class Base {
 	 */
 	protected function _formatAmount(float $amount): string {
 		return number_format($amount, 2, '.', '');
+	}
+
+	/**
+	 * The items of the payment for the provider's page ({@see Payment::setItems()}), checked against the amount, with
+	 * their names cut to 127 characters (the longest name PayPal accepts). Empty without items: the provider then shows
+	 * one line with the description, as before items existed.
+	 *
+	 * @return list<Item>
+	 * @throws InvalidOptionsException The items don't add up to the amount (in the currency's smallest unit)
+	 */
+	protected function _lineItems(Payment $payment): array {
+		$currency = $payment->getCurrencyCode();
+		$items = $payment->getItems();
+		if (empty($items)) {
+			return [];
+		}
+		$sum = 0;
+		foreach ($items as $item) {
+			$sum += $this->_toMinorUnits($item->getUnitAmount(), $currency) * $item->getQuantity();
+		}
+		if ($sum !== $this->_toMinorUnits($payment->getAmount(), $currency)) {
+			throw new InvalidOptionsException('The items add up to ' . $this->_fromMinorUnits($sum, $currency) . ', not to the amount ' . $payment->getAmount());
+		}
+		return array_map(fn(Item $item) => new Item(mb_substr($item->getName(), 0, 127), $item->getUnitAmount(), $item->getQuantity()), $items);
 	}
 
 	/**

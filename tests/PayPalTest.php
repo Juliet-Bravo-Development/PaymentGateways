@@ -3,6 +3,7 @@
 namespace MasterPuffin\PaymentGateways\Tests;
 
 use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
+use MasterPuffin\PaymentGateways\Item;
 use MasterPuffin\PaymentGateways\Status;
 use PaypalServerSdkLib\Models\Builders\MoneyBuilder;
 use PaypalServerSdkLib\Models\Builders\RefundRequestBuilder;
@@ -25,6 +26,23 @@ class PayPalTest extends NetworkTestCase {
 
 		$this->assertMatchesRegularExpression('#^https://www\.sandbox\.paypal\.com/#', $url);
 		$this->assertNotEmpty($payment->getProviderId());
+	}
+
+	/**
+	 * Creates an order with items and reads them back from PayPal.
+	 * Why: PayPal accepts items only if they add up to the item total; the buyer of an order with several tickets and
+	 * memberships sees each of them with its price and quantity.
+	 */
+	public function testAnOrderListsTheItems(): void {
+		$payment = $this->payment(45.5);
+		$payment->setItems([new Item('Summer camp · Adult', 20.25, 2), new Item('Membership', 5.0)]);
+
+		$this->paypal()->create($payment);
+
+		$response = $this->paypalClient()->getOrdersController()->getOrder(['id' => $payment->getProviderId()]);
+		$this->assertFalse($response->isError());
+		$this->assertSame([['Summer camp · Adult', '20.25', '2'], ['Membership', '5.00', '1']],
+			array_map(fn($item) => [$item->getName(), $item->getUnitAmount()->getValue(), $item->getQuantity()], $response->getResult()->getPurchaseUnits()[0]->getItems()));
 	}
 
 	/**

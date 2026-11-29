@@ -3,6 +3,8 @@
 namespace MasterPuffin\PaymentGateways\Providers;
 
 use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
+use MasterPuffin\PaymentGateways\Exceptions\InvalidOptionsException;
+use MasterPuffin\PaymentGateways\Item;
 use MasterPuffin\PaymentGateways\Payment;
 use MasterPuffin\PaymentGateways\ProviderInterface;
 use MasterPuffin\PaymentGateways\Status;
@@ -13,6 +15,7 @@ use PaypalServerSdkLib\Exceptions\ErrorException;
 use PaypalServerSdkLib\Http\ApiResponse;
 use PaypalServerSdkLib\Models\Builders\AmountBreakdownBuilder;
 use PaypalServerSdkLib\Models\Builders\AmountWithBreakdownBuilder;
+use PaypalServerSdkLib\Models\Builders\ItemRequestBuilder;
 use PaypalServerSdkLib\Models\Builders\MoneyBuilder;
 use PaypalServerSdkLib\Models\Builders\OrderRequestBuilder;
 use PaypalServerSdkLib\Models\Builders\PaymentSourceBuilder;
@@ -33,9 +36,11 @@ use Throwable;
 class PayPal_REST extends Base implements ProviderInterface {
 	/**
 	 * Creates an order with intent AUTHORIZE, {@see execute()} authorizes and captures it after the buyer approved.
-	 * The option `application_context` may set `brand_name` and `locale` of the PayPal checkout page.
+	 * The option `application_context` may set `brand_name` and `locale` of the PayPal checkout page. The page lists the
+	 * payment's items ({@see Payment::setItems()}); without items it shows the description and the amount.
 	 *
 	 * @throws GatewayException
+	 * @throws InvalidOptionsException The items don't add up to the amount
 	 */
 	public function create(Payment $payment): ?string {
 		$amount = $this->_formatAmount($payment->getAmount());
@@ -52,12 +57,19 @@ class PayPal_REST extends Base implements ProviderInterface {
 			->locale($context['locale'] ?? null)
 			->build();
 
+		//The item total of the breakdown is the amount, the items add up to it (_lineItems())
+		$items = array_map(fn(Item $item) => ItemRequestBuilder::init(
+			$item->getName(),
+			MoneyBuilder::init($currency, $this->_formatAmount($item->getUnitAmount()))->build(),
+			(string)$item->getQuantity()
+		)->build(), $this->_lineItems($payment));
+
 		$order = OrderRequestBuilder::init(CheckoutPaymentIntent::AUTHORIZE, [
 			PurchaseUnitRequestBuilder::init(
 				AmountWithBreakdownBuilder::init($currency, $amount)
 					->breakdown(AmountBreakdownBuilder::init()->itemTotal(MoneyBuilder::init($currency, $amount)->build())->build())
 					->build()
-			)->description($payment->getDescription())->build(),
+			)->description($payment->getDescription())->items(empty($items) ? null : $items)->build(),
 		])->paymentSource(
 			PaymentSourceBuilder::init()->paypal(
 				PaypalWalletBuilder::init()

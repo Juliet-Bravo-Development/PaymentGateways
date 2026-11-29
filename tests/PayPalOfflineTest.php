@@ -4,6 +4,7 @@ namespace MasterPuffin\PaymentGateways\Tests;
 
 use Exception;
 use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
+use MasterPuffin\PaymentGateways\Item;
 use MasterPuffin\PaymentGateways\Payment;
 use MasterPuffin\PaymentGateways\Status;
 use MasterPuffin\PaymentGateways\WebhookEvent;
@@ -457,5 +458,37 @@ class PayPalOfflineTest extends TestCase {
 		$this->expectExceptionMessage('network down');
 
 		$this->provider($payments)->cancel($this->payment(Status::Authorized));
+	}
+
+	/**
+	 * Creates orders with items and without.
+	 * Why: The PayPal page lists what the buyer pays for, each item with its price and quantity, and PayPal accepts the
+	 * items only if their sum is the item total of the breakdown. Without items the order is as before: no items, the
+	 * description and the amount.
+	 */
+	public function testTheOrderListsTheItems(): void {
+		$sent = [];
+		$order = new Order();
+		$order->setId('ORDER1');
+		$order->setLinks([new LinkDescription('https://www.paypal.com/checkoutnow?token=ORDER1', 'payer-action')]);
+		$orders = $this->createStub(OrdersController::class);
+		$orders->method('createOrder')->willReturnCallback(function (array $request) use (&$sent, $order) {
+			$sent[] = json_decode(json_encode($request['body']), true);
+			return $this->response($order);
+		});
+		$payment = $this->payment(Status::Open);
+		$payment->setAmount(45.5);
+		$payment->setItems([new Item('Summer camp · Adult', 20.25, 2), new Item('Membership', 5.0)]);
+
+		$this->assertSame('https://www.paypal.com/checkoutnow?token=ORDER1', $this->provider(null, $orders)->create($payment));
+		$unit = $sent[0]['purchase_units'][0];
+		$this->assertSame('45.50', $unit['amount']['breakdown']['item_total']['value']);
+		$this->assertSame([['Summer camp · Adult', '20.25', '2'], ['Membership', '5.00', '1']],
+			array_map(fn(array $item) => [$item['name'], $item['unit_amount']['value'], $item['quantity']], $unit['items']));
+
+		$payment->setItems([]);
+		$this->provider(null, $orders)->create($payment);
+		$this->assertArrayNotHasKey('items', $sent[1]['purchase_units'][0]);
+		$this->assertSame('Test', $sent[1]['purchase_units'][0]['description']);
 	}
 }
