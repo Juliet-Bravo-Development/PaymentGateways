@@ -1,9 +1,9 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Tests;
+namespace JBD\PaymentGateways\Tests;
 
-use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
-use MasterPuffin\PaymentGateways\Providers\PayPal_REST;
+use JBD\PaymentGateways\Exceptions\GatewayException;
+use JBD\PaymentGateways\Providers\PayPal_REST;
 use PaypalServerSdkLib\PaypalServerSdkClient;
 
 /**

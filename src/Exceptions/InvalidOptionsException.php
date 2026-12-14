@@ -1,6 +1,6 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Exceptions;
+namespace JBD\PaymentGateways\Exceptions;
 
 use Exception;
 

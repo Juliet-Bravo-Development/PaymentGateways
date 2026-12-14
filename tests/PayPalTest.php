@@ -1,10 +1,10 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Tests;
+namespace JBD\PaymentGateways\Tests;
 
-use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
-use MasterPuffin\PaymentGateways\Item;
-use MasterPuffin\PaymentGateways\Status;
+use JBD\PaymentGateways\Exceptions\GatewayException;
+use JBD\PaymentGateways\Item;
+use JBD\PaymentGateways\Status;
 use PaypalServerSdkLib\Models\Builders\MoneyBuilder;
 use PaypalServerSdkLib\Models\Builders\RefundRequestBuilder;
 use PHPUnit\Framework\Attributes\Group;
@@ -222,7 +222,7 @@ class PayPalTest extends NetworkTestCase {
 	}
 
 	/**
-	 * Authorizes a card payment and captures it afterwards, like {@see \MasterPuffin\PaymentGateways\PaymentGateway::execute()}
+	 * Authorizes a card payment and captures it afterwards, like {@see \JBD\PaymentGateways\PaymentGateway::execute()}
 	 * does. PayPal's sandbox puts such a capture into review (status PENDING, reason PENDING_REVIEW), not always.
 	 * Why: A capture in review is not settled money. It must count as pending, a caller would otherwise book income that
 	 * PayPal may still decline.

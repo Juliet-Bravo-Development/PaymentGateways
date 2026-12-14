@@ -1,6 +1,6 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways;
+namespace JBD\PaymentGateways;
 
 class Customer {
 	public string $name = '';

@@ -1,14 +1,14 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways;
+namespace JBD\PaymentGateways;
 
 
-use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
-use MasterPuffin\PaymentGateways\Exceptions\InvalidCredentialsException;
-use MasterPuffin\PaymentGateways\Exceptions\InvalidOptionsException;
-use MasterPuffin\PaymentGateways\Providers\Offline;
-use MasterPuffin\PaymentGateways\Providers\PayPal_REST;
-use MasterPuffin\PaymentGateways\Providers\Stripe_Checkout;
+use JBD\PaymentGateways\Exceptions\GatewayException;
+use JBD\PaymentGateways\Exceptions\InvalidCredentialsException;
+use JBD\PaymentGateways\Exceptions\InvalidOptionsException;
+use JBD\PaymentGateways\Providers\Offline;
+use JBD\PaymentGateways\Providers\PayPal_REST;
+use JBD\PaymentGateways\Providers\Stripe_Checkout;
 use Psr\Http\Message\RequestInterface;
 
 class PaymentGateway {

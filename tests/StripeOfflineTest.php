@@ -1,14 +1,14 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Tests;
+namespace JBD\PaymentGateways\Tests;
 
-use MasterPuffin\PaymentGateways\Exceptions\InvalidOptionsException;
-use MasterPuffin\PaymentGateways\Item;
-use MasterPuffin\PaymentGateways\Payment;
-use MasterPuffin\PaymentGateways\PaymentGateway;
-use MasterPuffin\PaymentGateways\Provider;
-use MasterPuffin\PaymentGateways\Status;
-use MasterPuffin\PaymentGateways\WebhookEvent;
+use JBD\PaymentGateways\Exceptions\InvalidOptionsException;
+use JBD\PaymentGateways\Item;
+use JBD\PaymentGateways\Payment;
+use JBD\PaymentGateways\PaymentGateway;
+use JBD\PaymentGateways\Provider;
+use JBD\PaymentGateways\Status;
+use JBD\PaymentGateways\WebhookEvent;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;

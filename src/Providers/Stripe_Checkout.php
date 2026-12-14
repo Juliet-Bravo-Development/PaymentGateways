@@ -1,15 +1,15 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Providers;
+namespace JBD\PaymentGateways\Providers;
 
 use Exception;
-use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
-use MasterPuffin\PaymentGateways\Exceptions\InvalidOptionsException;
-use MasterPuffin\PaymentGateways\Item;
-use MasterPuffin\PaymentGateways\Payment;
-use MasterPuffin\PaymentGateways\ProviderInterface;
-use MasterPuffin\PaymentGateways\Status;
-use MasterPuffin\PaymentGateways\WebhookEvent;
+use JBD\PaymentGateways\Exceptions\GatewayException;
+use JBD\PaymentGateways\Exceptions\InvalidOptionsException;
+use JBD\PaymentGateways\Item;
+use JBD\PaymentGateways\Payment;
+use JBD\PaymentGateways\ProviderInterface;
+use JBD\PaymentGateways\Status;
+use JBD\PaymentGateways\WebhookEvent;
 use Psr\Http\Message\RequestInterface;
 use Stripe\Charge;
 use Stripe\Checkout\Session;

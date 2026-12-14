@@ -1,8 +1,8 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways;
+namespace JBD\PaymentGateways;
 
-use MasterPuffin\PaymentGateways\Exceptions\InvalidOptionsException;
+use JBD\PaymentGateways\Exceptions\InvalidOptionsException;
 
 /**
  * One line of a payment as the buyer sees it on the provider's page (Stripe Checkout `line_items`, PayPal

@@ -1,10 +1,10 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Tests;
+namespace JBD\PaymentGateways\Tests;
 
-use MasterPuffin\PaymentGateways\Payment;
-use MasterPuffin\PaymentGateways\PaymentGateway;
-use MasterPuffin\PaymentGateways\Provider;
+use JBD\PaymentGateways\Payment;
+use JBD\PaymentGateways\PaymentGateway;
+use JBD\PaymentGateways\Provider;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PaypalServerSdkLib\Authentication\ClientCredentialsAuthCredentialsBuilder;
 use PaypalServerSdkLib\Environment;

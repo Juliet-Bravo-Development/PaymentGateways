@@ -1,8 +1,8 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Tests;
+namespace JBD\PaymentGateways\Tests;
 
-use MasterPuffin\PaymentGateways\Status;
+use JBD\PaymentGateways\Status;
 use PHPUnit\Framework\TestCase;
 
 /**

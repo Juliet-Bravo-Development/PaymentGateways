@@ -1,6 +1,6 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways;
+namespace JBD\PaymentGateways;
 class Payment {
 	private string $id;
 	private Provider $provider;
@@ -99,7 +99,7 @@ class Payment {
 
 	/**
 	 * The lines the provider's page shows the buyer instead of one line with the description. They must add up to the
-	 * amount ({@see \MasterPuffin\PaymentGateways\Providers\Base::_lineItems()}); without items the page shows the
+	 * amount ({@see \JBD\PaymentGateways\Providers\Base::_lineItems()}); without items the page shows the
 	 * description and the amount.
 	 *
 	 * @param list<Item> $items

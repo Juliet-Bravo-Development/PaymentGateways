@@ -1,10 +1,10 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Tests;
+namespace JBD\PaymentGateways\Tests;
 
-use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
-use MasterPuffin\PaymentGateways\Item;
-use MasterPuffin\PaymentGateways\Status;
+use JBD\PaymentGateways\Exceptions\GatewayException;
+use JBD\PaymentGateways\Item;
+use JBD\PaymentGateways\Status;
 use PHPUnit\Framework\Attributes\Group;
 use Stripe\Checkout\Session;
 use Stripe\Customer;

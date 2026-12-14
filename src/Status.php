@@ -1,6 +1,6 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways;
+namespace JBD\PaymentGateways;
 enum Status: string {
 	case Open = 'open';
 	case Succeeded = 'succeeded';

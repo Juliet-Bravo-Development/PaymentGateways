@@ -1,11 +1,11 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Providers;
+namespace JBD\PaymentGateways\Providers;
 
-use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
-use MasterPuffin\PaymentGateways\Exceptions\InvalidOptionsException;
-use MasterPuffin\PaymentGateways\Item;
-use MasterPuffin\PaymentGateways\Payment;
+use JBD\PaymentGateways\Exceptions\GatewayException;
+use JBD\PaymentGateways\Exceptions\InvalidOptionsException;
+use JBD\PaymentGateways\Item;
+use JBD\PaymentGateways\Payment;
 use Psr\Http\Message\RequestInterface;
 
 class Base {

@@ -1,8 +1,8 @@
 <?php
 
-use MasterPuffin\PaymentGateways\Payment;
-use MasterPuffin\PaymentGateways\PaymentGateway;
-use MasterPuffin\PaymentGateways\Provider;
+use JBD\PaymentGateways\Payment;
+use JBD\PaymentGateways\PaymentGateway;
+use JBD\PaymentGateways\Provider;
 
 $payment = new Payment();
 $payment->setAmount(123.45);

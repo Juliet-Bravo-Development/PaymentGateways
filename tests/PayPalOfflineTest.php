@@ -1,13 +1,13 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Tests;
+namespace JBD\PaymentGateways\Tests;
 
 use Exception;
-use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
-use MasterPuffin\PaymentGateways\Item;
-use MasterPuffin\PaymentGateways\Payment;
-use MasterPuffin\PaymentGateways\Status;
-use MasterPuffin\PaymentGateways\WebhookEvent;
+use JBD\PaymentGateways\Exceptions\GatewayException;
+use JBD\PaymentGateways\Item;
+use JBD\PaymentGateways\Payment;
+use JBD\PaymentGateways\Status;
+use JBD\PaymentGateways\WebhookEvent;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PaypalServerSdkLib\Controllers\OrdersController;
 use PaypalServerSdkLib\Controllers\PaymentsController;

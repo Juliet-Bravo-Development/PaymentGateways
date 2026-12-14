@@ -1,6 +1,6 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways;
+namespace JBD\PaymentGateways;
 
 /**
  * What a webhook says about a payment, see {@see PaymentGateway::parseWebhook()}. Amounts are in the major unit of the

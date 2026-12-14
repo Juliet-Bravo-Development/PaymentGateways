@@ -1,9 +1,9 @@
 <?php
 
-namespace MasterPuffin\PaymentGateways\Tests;
+namespace JBD\PaymentGateways\Tests;
 
-use MasterPuffin\PaymentGateways\Exceptions\GatewayException;
-use MasterPuffin\PaymentGateways\Providers\Stripe_Checkout;
+use JBD\PaymentGateways\Exceptions\GatewayException;
+use JBD\PaymentGateways\Providers\Stripe_Checkout;
 use Stripe\Checkout\Session;
 use Stripe\PaymentIntent;
 
