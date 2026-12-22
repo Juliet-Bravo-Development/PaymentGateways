@@ -25,7 +25,8 @@
         "ext-curl": "*",
         "stripe/stripe-php": "^22.0",
         "paypal/paypal-server-sdk": "^2.4",
-        "psr/http-message": "^2.0"
+        "psr/http-message": "^2.0",
+        "mollie/mollie-api-php": "^4.3"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4",

@@ -6,6 +6,7 @@ namespace JBD\PaymentGateways;
 use JBD\PaymentGateways\Exceptions\GatewayException;
 use JBD\PaymentGateways\Exceptions\InvalidCredentialsException;
 use JBD\PaymentGateways\Exceptions\InvalidOptionsException;
+use JBD\PaymentGateways\Providers\Mollie;
 use JBD\PaymentGateways\Providers\Offline;
 use JBD\PaymentGateways\Providers\PayPal_REST;
 use JBD\PaymentGateways\Providers\Stripe_Checkout;
@@ -30,6 +31,11 @@ class PaymentGateway {
 				if (!array_key_exists('secret_key', $credentials)) throw new InvalidCredentialsException("secret_key is required");
 				if (!array_key_exists('webhook_secret', $credentials)) throw new InvalidCredentialsException("webhook_secret is required");
 				if (!is_string($credentials['webhook_secret'])) throw new InvalidCredentialsException("webhook_secret must be a string");
+				break;
+			case Provider::Mollie:
+				$this->providerClass = new Mollie();
+				if (!array_key_exists('api_key', $credentials)) throw new InvalidCredentialsException("api_key is required");
+				if (!is_string($credentials['api_key'])) throw new InvalidCredentialsException("api_key must be a string");
 				break;
 			case Provider::Offline:
 				$this->providerClass = new Offline();

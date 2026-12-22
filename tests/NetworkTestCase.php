@@ -23,12 +23,13 @@ use Stripe\Event;
 use Stripe\Stripe;
 
 /**
- * Base of the tests against the real test APIs of Stripe and PayPal. Every provider behaviour is tested here; only what the
- * providers can't produce on request is tested offline ({@see StripeOfflineTest}, {@see PayPalOfflineTest}).
+ * Base of the tests against the real test APIs of Stripe, PayPal and Mollie. Every behaviour of Stripe and PayPal is tested here; only what the
+ * providers can't produce on request is tested offline ({@see StripeOfflineTest}, {@see PayPalOfflineTest}, {@see MollieOfflineTest}).
  *
  * Needs credentials in the environment, tests are skipped without them:
  *  - `STRIPE_TEST_SECRET_KEY` (must be a test key, `sk_test_…`),
- *  - `PAYPAL_SANDBOX_CLIENT_ID` and `PAYPAL_SANDBOX_SECRET` (card processing enabled for the sandbox app).
+ *  - `PAYPAL_SANDBOX_CLIENT_ID` and `PAYPAL_SANDBOX_SECRET` (card processing enabled for the sandbox app),
+ *  - `MOLLIE_TEST_API_KEY` (must be a test key, `test_…`).
  * Only test objects are created. Payments are made through the API with test cards: the Stripe Checkout page and the
  * PayPal approval page need a buyer in the browser. Stripe webhooks are the real events from the Events API, PayPal
  * webhooks the payloads of PayPal's webhook simulator; both are delivered here, there is no public endpoint.
@@ -48,6 +49,14 @@ abstract class NetworkTestCase extends TestCase {
 	protected function paypal(): PaymentGateway {
 		[$id, $secret] = $this->paypalCredentials();
 		return $this->configure(new PaymentGateway(Provider::PayPal_REST, ['client_id' => $id, 'client_secret' => $secret]));
+	}
+
+	protected function mollie(): PaymentGateway {
+		$key = (string)getenv('MOLLIE_TEST_API_KEY');
+		if (!str_starts_with($key, 'test_')) {
+			$this->markTestSkipped('MOLLIE_TEST_API_KEY with a test key is not set');
+		}
+		return $this->configure(new PaymentGateway(Provider::Mollie, ['api_key' => $key]));
 	}
 
 	private function configure(PaymentGateway $gateway): PaymentGateway {
