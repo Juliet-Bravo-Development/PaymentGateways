@@ -150,8 +150,8 @@ class Stripe_Checkout extends Base implements ProviderInterface {
 
 	/**
 	 * Reads the current state of the payment from Stripe without changing anything (no capture, the session is not
-	 * expired). The provider id of a completed Checkout session changes to its payment intent; a session without
-	 * payment intent is Open, or Cancelled once expired.
+	 * expired). The provider id of a completed Checkout session changes to its payment intent; a session
+	 * the customer has not completed is Open, an expired one without payment intent Cancelled.
 	 *
 	 * A payment intent stays `succeeded` after refunds and chargebacks, so the charge decides:
 	 *  - refunded: Refunded or PartiallyRefunded with the sum of all refunds;
@@ -179,6 +179,19 @@ class Stripe_Checkout extends Base implements ProviderInterface {
 	protected function _retrievePaymentIntent(string $id): PaymentIntent {
 		try {
 			return PaymentIntent::retrieve(['id' => $id, 'expand' => ['latest_charge.dispute']]);
+		} catch (Throwable $e) {
+			throw new GatewayException($e->getMessage());
+		}
+	}
+
+	/**
+	 * The Checkout session. Protected, so tests can answer without Stripe.
+	 *
+	 * @throws GatewayException
+	 */
+	protected function _retrieveSession(string $id): Session {
+		try {
+			return Session::retrieve($id);
 		} catch (Throwable $e) {
 			throw new GatewayException($e->getMessage());
 		}
@@ -474,8 +487,9 @@ class Stripe_Checkout extends Base implements ProviderInterface {
 	}
 
 	/**
-	 * Replaces a Checkout session id with the id of its payment intent. Reports a session that has none: Open, or
-	 * Cancelled once expired (with the time it expired); null once the payment intent is the provider id.
+	 * Replaces a Checkout session id with the id of its payment intent. Reports a session the customer has not completed
+	 * (Open, it keeps its id, so {@see cancel()} can expire it) and one without payment intent (Cancelled once expired,
+	 * with the time it expired); null once the payment intent is the provider id.
 	 *
 	 * @throws GatewayException
 	 */
@@ -483,10 +497,10 @@ class Stripe_Checkout extends Base implements ProviderInterface {
 		if (!str_starts_with((string)$payment->getProviderId(), 'cs_')) {
 			return null;
 		}
-		try {
-			$session = Session::retrieve($payment->getProviderId());
-		} catch (Throwable $e) {
-			throw new GatewayException($e->getMessage());
+		$session = $this->_retrieveSession($payment->getProviderId());
+		//Also with a payment intent: it waits for the customer (requires_action, requires_payment_method), no money is on its way
+		if ($session->status === 'open') {
+			return new WebhookEvent(Status::Open);
 		}
 		if (empty($session->payment_intent)) {
 			return $session->status === 'expired'

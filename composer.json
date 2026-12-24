@@ -2,7 +2,7 @@
     "name": "jbd/payment-gateways",
     "type": "library",
     "license": "MIT",
-    "version": "5.1.0",
+    "version": "5.1.1",
     "autoload": {
         "psr-4": {
             "JBD\\PaymentGateways\\": "src/"

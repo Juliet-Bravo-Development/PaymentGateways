@@ -10,6 +10,7 @@ use JBD\PaymentGateways\Provider;
 use JBD\PaymentGateways\Status;
 use JBD\PaymentGateways\WebhookEvent;
 use Nyholm\Psr7\Factory\Psr17Factory;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 
@@ -156,6 +157,40 @@ class StripeOfflineTest extends TestCase {
 
 		$this->assertSame(Status::Pending, $processing->status);
 		$this->assertSame([Status::Refunded, Status::Refunded], [$executed, $payment->getStatus()]);
+	}
+
+	/**
+	 * Asks for an open session whose payment intent waits for the customer (Klarna aborted, card declined), with
+	 * `fetchStatus()` and `execute()`.
+	 * Why: Only the payment intent counted, so a payment the customer never completed was Pending like a debit on its way.
+	 * The caller waited a day for money that never came, and lost the session id it needs to expire the session.
+	 */
+	#[TestWith(['requires_action'])]
+	#[TestWith(['requires_payment_method'])]
+	public function testAnOpenSessionStaysOpenWithAPaymentIntent(string $status): void {
+		$stripe = new FakeStripe(['pi_123' => $this->paymentIntent(status: $status)], ['cs_1' => ['id' => 'cs_1', 'object' => 'checkout.session', 'status' => 'open', 'payment_intent' => 'pi_123']]);
+		$payment = $this->storedPayment(Status::Open);
+		$payment->setProviderId('cs_1');
+
+		$this->assertSame(Status::Open, $stripe->fetchStatus($payment)->status);
+		$this->assertSame(Status::Open, $stripe->execute($payment));
+		$this->assertSame('cs_1', $payment->getProviderId());
+	}
+
+	/**
+	 * Asks for a completed session whose money is on its way: a debit that is processing, a bank transfer that waits for
+	 * the customer's bank (`requires_action`).
+	 * Why: The customer completed it, the money may arrive for days.
+	 */
+	#[TestWith(['processing'])]
+	#[TestWith(['requires_action'])]
+	public function testACompletedSessionIsPendingUntilItsMoneyArrives(string $status): void {
+		$stripe = new FakeStripe(['pi_123' => $this->paymentIntent(status: $status)], ['cs_1' => ['id' => 'cs_1', 'object' => 'checkout.session', 'status' => 'complete', 'payment_intent' => 'pi_123']]);
+		$payment = $this->storedPayment(Status::Open);
+		$payment->setProviderId('cs_1');
+
+		$this->assertSame(Status::Pending, $stripe->fetchStatus($payment)->status);
+		$this->assertSame('pi_123', $payment->getProviderId());
 	}
 
 	/**

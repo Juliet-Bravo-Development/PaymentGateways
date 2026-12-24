@@ -134,7 +134,8 @@ buyer gets a new customer each time.
 #### Paying
 The providerId is first the Checkout session (`cs_...`). Once the customer completed it, `execute()` and `fetchStatus()`
 replace it with the payment intent (`pi_...`).
-`execute()` returns `Open` for a session the customer has not completed and `Cancelled` for an expired one. A payment that
+`execute()` returns `Open` for a session the customer has not completed (also after an aborted or failed attempt, it can
+still be paid) and `Cancelled` for an expired one. A payment that
 was refunded or disputed meanwhile is returned as such (the payment intent stays `succeeded` after a refund).
 
 If `payment_method_types` lists only methods that can be captured later, the payment is only authorized and `execute()`
@@ -142,8 +143,8 @@ captures it. Otherwise (e.g. with SEPA debit, or without the option) the money i
 avoid that, offer only methods that can be captured later. See the
 [Stripe Docs](https://docs.stripe.com/payments/payment-methods/payment-method-support) for more info.
 
-A payment whose card failed waits for another payment method (`Pending`) and is cancelled a day later (`Failed`);
-`fetchStatus()` reports the time and reason of the failed charge for both.
+A payment whose card failed stays `Open`, the customer can try another payment method. A day later Stripe cancels it
+(`Failed`); `fetchStatus()` then reports the time and reason of the failed charge.
 
 #### Cancelling and refunding
 `cancel()` expires an open session or cancels a payment that is not captured yet. `refund()` without amount refunds what
